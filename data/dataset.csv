@@ -1,4 +1,1 @@
-First Name,Last Name,Date Of Birth,Email
-John,Doe,1995-01-05,john.doe@postgresqltutorial.com
-Jane,Doe,1995-02-05,jane.doe@postgresqltutorial.com
-John,Dough,1995-02-05,jane.doe@postgresqltutorial.com
+ParcelID        |LandUse                |PropertyAddress            |PropertyCity  |SaleDate  |SalePrices|LegalReference  |SoldAsVacant|OwnerName                                              |OwnerAddress              |OwnerCity     |OwnerState|Acreage|TaxDistrict              |LandValue|BuildingValue|TotalValue|YearBuilt|Bedrooms|FullBath|HalfBath|UniqueID|
