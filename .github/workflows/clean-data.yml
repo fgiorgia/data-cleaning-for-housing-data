@@ -23,9 +23,9 @@ jobs:
 
     services:
       postgres:
-        # Pin a major version instead of 'postgres' (bare tag = whatever is
-        # latest that day, so CI results are not reproducible).
-        image: postgres:17
+        # Pin the versions (a bare tag = whatever is latest that day, so CI
+        # results are not reproducible). The address sync needs PostGIS.
+        image: postgis/postgis:17-3.5
         env:
           POSTGRES_PASSWORD: postgres
         options: >-
@@ -51,34 +51,18 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Run PostgreSQL cleanup
+      # The published CSV is committed, so remove it first: the checks below must
+      # read what this run produced.
+      - name: Remove the committed export
+        run: rm out/dataset_public.csv
+
+      # No geocoding here, so the coordinate columns of this export are empty.
+      - name: Clean the data and export it
         env:
           DB_PASSWORD: postgres
-        run: uv run poe data-cleaning-pipeline
-
-      - name: Check exported data
         run: |
-          # Fail the job if the export is missing or empty, then assert the
-          # basic post-cleaning invariants instead of only eyeballing rows.
-          test -s ./out/dataset_public.csv
-          head -5 ./out/dataset_public.csv
-          uv run python - << 'PYEOF'
-          import csv
-          import sys
+          uv run poe geocode-prep
+          uv run poe export-dataset
 
-          with open("out/dataset_public.csv", encoding="utf-8") as f:
-              rows: list[dict[str, str]] = list(csv.DictReader(f))
-
-          errors: list[str] = []
-          if not rows:
-              errors.append("export is empty")
-          if any(not r["property_address"] for r in rows):
-              errors.append("NULL property_address found")
-          if any(r["sold_as_vacant"] not in ("t", "f", "") for r in rows):
-              errors.append("sold_as_vacant is not boolean")
-          if any("  " in v for r in rows for v in r.values()):
-              errors.append("double spaces remain")
-          if errors:
-              sys.exit("Data quality checks failed: " + "; ".join(errors))
-          print(f"Data quality checks passed ({len(rows)} rows).")
-          PYEOF
+      - name: Check the fresh export
+        run: uv run poe test -m export

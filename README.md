@@ -201,7 +201,8 @@ runs the cleaning pipeline against a real Postgres 17 service container
 ([`.github/workflows/clean-data.yml`](.github/workflows/clean-data.yml)).
 The export invariants (coordinate bounds, owner-coordinate redaction,
 non-empty, no NULL property addresses, boolean `sold_as_vacant`, no double
-spaces) run locally via `poe test -m export` after an `export-dataset` run.
+spaces) run in that second workflow on the export it has just produced, and
+locally via `poe test -m export` after an `export-dataset` run.
 
 ## Design decisions & trade-offs
 
