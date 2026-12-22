@@ -195,9 +195,9 @@ optional HERE API key. Skipping this step entirely is fine: `export-dataset`
 uv run poe export-dataset
 ```
 
-Writes `out/dataset.csv` (full, including owner-address coordinates — LOCAL
-ONLY, `out/` is gitignored) and `out/dataset_public.csv` (identical, with
-owner coordinate and geocode-metadata columns blanked on every row) from
+Writes `out/dataset.csv` (full — LOCAL ONLY, `out/` is gitignored) and
+`out/dataset_public.csv` (identical, with every owner column blanked on
+every row) from
 whatever `unique_addresses`/`address_mappings` currently hold. Overwrites
 both unconditionally; running it twice with no DB changes produces
 byte-identical files.

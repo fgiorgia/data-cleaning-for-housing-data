@@ -16,6 +16,11 @@ from sqlalchemy import URL, Engine, create_engine
 
 from scripts.config import DBConfig, get_db_config
 
+# Owner details are removed from the published CSV (see "Privacy note" in the
+# README). Without an explicit type pandas reads an empty column as numbers, and
+# the text cleaning in SQL then fails.
+TEXT_COLUMNS: dict[str, str] = {"OwnerName": "str", "OwnerAddress": "str"}
+
 
 def build_engine(db_config: DBConfig) -> Engine:
     # URL.create escapes special characters (@, /, %, ...) in the password
@@ -37,7 +42,7 @@ def load_csv_to_db(dataset_file: str, table: str, db_config: DBConfig) -> int:
     total_rows: int = 0
     try:
         chunks: Iterator[pd.DataFrame] = pd.read_csv(
-            dataset_file, chunksize=1000, encoding="utf-8"
+            dataset_file, chunksize=1000, encoding="utf-8", dtype=TEXT_COLUMNS
         )
         for index, df in enumerate(chunks):
             df.to_sql(

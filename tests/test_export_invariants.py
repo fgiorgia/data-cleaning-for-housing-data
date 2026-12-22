@@ -25,7 +25,9 @@ from scripts.nashville_bounds import (
 EXPORT_PATH: Path = Path("out/dataset.csv")
 PUBLIC_EXPORT_PATH: Path = Path("out/dataset_public.csv")
 
-OWNER_COORDINATE_COLUMNS: tuple[str, ...] = (
+OWNER_COLUMNS: tuple[str, ...] = (
+    "owner_name",
+    "owner_address",
     "owner_latitude",
     "owner_longitude",
     "owner_geocode_source",
@@ -94,9 +96,9 @@ def test_coordinates_are_within_nashville_area(rows: list[dict[str, str]]) -> No
     assert not bad, f"{len(bad)} row(s) geocoded outside the Nashville area: {bad[:10]}"
 
 
-def test_public_export_redacts_owner_coordinates(
+def test_public_export_redacts_owner_details(
     public_rows: list[dict[str, str]],
 ) -> None:
-    for column in OWNER_COORDINATE_COLUMNS:
+    for column in OWNER_COLUMNS:
         non_blank: int = sum(1 for r in public_rows if r[column])
         assert non_blank == 0, f"{non_blank} row(s) have a non-blank {column}"

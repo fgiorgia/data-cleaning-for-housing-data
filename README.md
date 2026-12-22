@@ -43,15 +43,15 @@ data/dataset.csv ──▶ remove_bom ──▶ load_csv ──▶ cleaning.sql 
                          │
                          ▼
                   export-dataset ──▶ out/dataset.csv        (full, LOCAL ONLY)
-                                  └─▶ out/dataset_public.csv (owner coords redacted)
+                                  └─▶ out/dataset_public.csv (owner details redacted)
 ```
 
 ## Data provenance & licensing
 
 - **Dataset:** _Nashville Housing Data_ — Davidson County, TN property sale
   records, distributed via Kaggle. Public-record data; see the Kaggle page
-  for its terms. The raw CSV is included at `data/dataset.csv` for
-  reproducibility.
+  for its terms. The CSV is included at `data/dataset.csv` for
+  reproducibility, with the owner details removed (see the privacy note).
 - **Code:** MIT — see [LICENSE.md](LICENSE.md).
 - **Geocoding results:** coordinates in the enriched database derived from
   Nominatim are © [OpenStreetMap](https://www.openstreetmap.org/copyright)
@@ -61,14 +61,18 @@ data/dataset.csv ──▶ remove_bom ──▶ load_csv ──▶ cleaning.sql 
 
 ### Privacy note
 
+The original dataset names the property owners. In `data/dataset.csv` the
+owner names are removed, and so are the owner addresses, except on 70 rows
+where the pipeline uses them to repair the spelling of the property's own
+address. Removing them does not change the cleaned property data.
+
 Geocoding transmits address strings to third-party services
 (`nominatim.openstreetmap.org`, and HERE on fallback). This dataset is
 public property-sale data, but treat the pattern as the general rule:
 geocoding sends location data to a third party. `out/dataset_public.csv`
-(see below) is the **shareable export with owner mailing-address
-coordinates redacted** — only property addresses carry coordinates in that
-file. `out/dataset.csv` keeps both and stays local (`out/` is gitignored,
-never distributed). If you need to geocode sensitive addresses, prefer a
+is the **shareable export with every owner column blank** — only property
+addresses appear in that file. `out/dataset.csv` is the full local export
+and is never distributed. If you need to geocode sensitive addresses, prefer a
 self-hosted open-source geocoder such as [Nominatim](https://nominatim.org/),
 [Photon](https://github.com/komoot/photon), or
 [Pelias](https://pelias.io/) so the data never leaves your machine.
@@ -199,7 +203,7 @@ CI runs the lint/typecheck/test gates on every push and pull request
 ([`.github/workflows/ci.yaml`](.github/workflows/ci.yaml)), and separately
 runs the cleaning pipeline against a real Postgres 17 service container
 ([`.github/workflows/clean-data.yml`](.github/workflows/clean-data.yml)).
-The export invariants (coordinate bounds, owner-coordinate redaction,
+The export invariants (coordinate bounds, owner-detail redaction,
 non-empty, no NULL property addresses, boolean `sold_as_vacant`, no double
 spaces) run in that second workflow on the export it has just produced, and
 locally via `poe test -m export` after an `export-dataset` run.

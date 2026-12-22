@@ -5,24 +5,21 @@ Writes two artifacts from a single query pass:
 - ``out/dataset.csv`` -- full export, including owner-address coordinates
   (the maintainer needs them). LOCAL ONLY: ``out/`` is gitignored and this
   file is never distributed.
-- ``out/dataset_public.csv`` -- identical, except the owner coordinate and
-  owner geocode-metadata columns are blanked on every row before writing,
-  so no geocoded mailing address ever ships. See "Why owner addresses are
-  redacted" below.
+- ``out/dataset_public.csv`` -- identical, except every column about the owner
+  (name, mailing address, coordinates and geocode metadata) is blanked on
+  every row before writing. See "Why owner details are redacted" below.
 
 The cleaning pipeline no longer exports ``housing_data`` directly
 (``src/cleaning.sql`` used to \\copy it out); this script is now the only
 exporter, and it joins in geocode coordinates that the raw pipeline output
 never had.
 
-Why owner addresses are redacted
----------------------------------
+Why owner details are redacted
+------------------------------
 Property-sale records are public in Tennessee, but a repo that pairs owner
-names with geocoded mailing addresses lowers the lookup barrier in a way
-the county's own systems don't. Redacting owner-only geocodes is the
-minimal intervention: property addresses (the subject of the sale) keep
-their coordinates; owner addresses (where the seller receives mail) lose
-theirs.
+names with mailing addresses lowers the lookup barrier in a way the county's
+own systems don't. Property addresses (the subject of the sale) keep their
+coordinates; nothing about who owns the property is published.
 """
 
 from __future__ import annotations
@@ -62,6 +59,8 @@ ORDER BY hd.unique_id;
 """
 
 OWNER_COLUMNS: tuple[str, ...] = (
+    "owner_name",
+    "owner_address",
     "owner_latitude",
     "owner_longitude",
     "owner_geocode_source",

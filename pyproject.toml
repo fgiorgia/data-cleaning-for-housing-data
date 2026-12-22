@@ -121,7 +121,7 @@ sync-addresses = { cmd = "python ./scripts/psql_with_config.py -f ./src/sync_add
 geocode-prep = ["data-cleaning-pipeline-keep", "sync-addresses"]
 
 # Writes out/dataset.csv (full, LOCAL ONLY) and out/dataset_public.csv
-# (owner coordinates redacted) from whatever the geocode cache currently
+# (owner details redacted) from whatever the geocode cache currently
 # holds. Works with a partially-geocoded cache (LEFT JOIN).
 export-dataset = { cmd = "python ./scripts/export_dataset.py", env = { DB_DATABASE = "geocoded_housing" } }
 
